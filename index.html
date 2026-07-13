@@ -4989,10 +4989,12 @@ function initSbtContract() {
 // MULTI-CHAIN CONFIG — BOT Chain + Solana
 // ==========================================
 window.SOLANA_CONFIG = {
-    rpc: 'https://api.mainnet-beta.solana.com',
+    rpcs: [
+        'https://api.mainnet-beta.solana.com',
+        'https://rpc.ankr.com/solana'
+    ],
     explorer: 'https://solscan.io',
-    commitment: 'confirmed',
-    secondaryRpc: 'https://solana-mainnet.g.alchemy.com/v2/demo'
+    commitment: 'confirmed'
 };
 window.ACE_TOKEN = {
     mint: 'GnHpRsrcyfHSMZNzmpjAzTFQA26vnbRMzbKQ11ZKpump',
@@ -5014,11 +5016,19 @@ const ASSOCIATED_TOKEN_PROGRAM_ID = new solanaWeb3.PublicKey('ATokenGPvbdGVxr1b2
 function getSolanaConnection() {
     if (!window.solanaConnection) {
         window.solanaConnection = new solanaWeb3.Connection(
-            window.SOLANA_CONFIG.rpc,
+            window.SOLANA_CONFIG.rpcs[0],
             window.SOLANA_CONFIG.commitment
         );
     }
     return window.solanaConnection;
+}
+
+function getSolanaConnectionRetry() {
+    var rpcs = window.SOLANA_CONFIG.rpcs;
+    return {
+        rpcs: rpcs,
+        commitment: window.SOLANA_CONFIG.commitment
+    };
 }
 
 function isValidSolanaAddress(address) {
@@ -5078,40 +5088,26 @@ function createSplTransferInstruction(source, destination, owner, amount) {
 }
 
 async function getTokenBalanceSolana(mintAddress, walletAddress) {
-    try {
-        const connection = getSolanaConnection();
-        const mint = new solanaWeb3.PublicKey(mintAddress);
-        const owner = new solanaWeb3.PublicKey(walletAddress);
-        const ata = getAssociatedTokenAddress(mint, owner);
-        console.log('[SOL] Querying ACE balance for:', walletAddress.slice(0,8) + '...');
+    var rpcs = window.SOLANA_CONFIG.rpcs;
+    var mint = new solanaWeb3.PublicKey(mintAddress);
+    var owner = new solanaWeb3.PublicKey(walletAddress);
 
-        // Method 1: Direct ATA balance
+    for (var i = 0; i < rpcs.length; i++) {
         try {
-            const balance = await connection.getTokenAccountBalance(ata, 'confirmed');
-            if (balance && balance.value) {
-                console.log('[SOL] ACE balance:', balance.value.uiAmount);
-                return {
-                    amount: balance.value.amount,
-                    uiAmount: balance.value.uiAmount || 0,
-                    decimals: balance.value.decimals
-                };
-            }
-        } catch (e1) {
-            console.warn('[SOL] Direct ATA query failed, trying getTokenAccountsByOwner:', e1.message);
-        }
+            console.log('[SOL] Trying RPC[' + i + ']:', rpcs[i]);
+            var conn = new solanaWeb3.Connection(rpcs[i], 'confirmed');
 
-        // Method 2: Find token account by owner (more reliable)
-        try {
-            const tokenAccounts = await connection.getTokenAccountsByOwner(
+            var tokenAccounts = await conn.getTokenAccountsByOwner(
                 owner,
                 { mint: mint },
                 'confirmed'
             );
+
             if (tokenAccounts.value && tokenAccounts.value.length > 0) {
-                const tokenPubkey = tokenAccounts.value[0].pubkey;
-                const balance = await connection.getTokenAccountBalance(tokenPubkey, 'confirmed');
+                var tokenPubkey = tokenAccounts.value[0].pubkey;
+                var balance = await conn.getTokenAccountBalance(tokenPubkey, 'confirmed');
                 if (balance && balance.value) {
-                    console.log('[SOL] ACE balance (via owner lookup):', balance.value.uiAmount);
+                    console.log('[SOL] ACE balance:', balance.value.uiAmount, '(via RPC[' + i + '])');
                     return {
                         amount: balance.value.amount,
                         uiAmount: balance.value.uiAmount || 0,
@@ -5119,28 +5115,30 @@ async function getTokenBalanceSolana(mintAddress, walletAddress) {
                     };
                 }
             }
-            console.log('[SOL] No ACE token account found for this wallet');
-        } catch (e2) {
-            console.error('[SOL] Owner lookup failed:', e2.message);
+            console.log('[SOL] No ACE token account found via RPC[' + i + ']');
+            return { amount: '0', uiAmount: 0, decimals: 6 };
+        } catch (e) {
+            console.error('[SOL] RPC[' + i + '] failed:', e.message || e);
         }
-
-        return { amount: '0', uiAmount: 0, decimals: 6 };
-    } catch (e) {
-        console.error('[SOL] Token balance error:', e.message || e);
-        return { amount: '0', uiAmount: 0, decimals: 6 };
     }
+
+    console.error('[SOL] ALL RPCs failed');
+    return { amount: '0', uiAmount: 0, decimals: 6 };
 }
 
 async function getSOLBalance(walletAddress) {
-    try {
-        const connection = getSolanaConnection();
-        const pubkey = new solanaWeb3.PublicKey(walletAddress);
-        const lamports = await connection.getBalance(pubkey);
-        return lamports / solanaWeb3.LAMPORTS_PER_SOL;
-    } catch (e) {
-        console.warn('[SOL] SOL balance error:', e);
-        return 0;
+    var rpcs = window.SOLANA_CONFIG.rpcs;
+    for (var i = 0; i < rpcs.length; i++) {
+        try {
+            var conn = new solanaWeb3.Connection(rpcs[i], 'confirmed');
+            var pubkey = new solanaWeb3.PublicKey(walletAddress);
+            var lamports = await conn.getBalance(pubkey);
+            return lamports / solanaWeb3.LAMPORTS_PER_SOL;
+        } catch (e) {
+            console.error('[SOL] SOL balance RPC[' + i + '] failed:', e.message);
+        }
     }
+    return 0;
 }
 
 // ==========================================
@@ -5366,11 +5364,12 @@ async function updateAllBalances() {
             if (am) am.textContent = aceBal.uiAmount.toFixed(2);
             const ac = document.getElementById('availableBalanceCrypto');
             if (ac) ac.textContent = aceBal.uiAmount.toFixed(2);
+            console.log('[BALANCE] ACE displayed:', aceBal.uiAmount);
         } else if (window.CURRENT_TOKEN === 'BOT') {
             await updateRealBalance();
         }
     } catch (e) {
-        console.error('[TOKEN] Balance update error:', e);
+        console.error('[BALANCE] updateAllBalances error:', e);
     }
 }
 
