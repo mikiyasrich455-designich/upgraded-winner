@@ -5073,8 +5073,11 @@ function createAssociatedTokenAccountInstruction(payer, mint, owner, ata) {
 
 function createSplTransferInstruction(source, destination, owner, amount) {
     const data = new Uint8Array(35);
-    data.writeUInt8(3, 0);
-    data.writeBigUInt64LE(BigInt(amount), 1);
+    data[0] = 3;
+    const amountBig = BigInt(amount);
+    for (let i = 0; i < 8; i++) {
+        data[1 + i] = Number((amountBig >> BigInt(i * 8)) & 0xFFn);
+    }
     const keys = [
         { pubkey: source, isSigner: false, isWritable: true },
         { pubkey: destination, isSigner: false, isWritable: true },
