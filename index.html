@@ -4990,8 +4990,8 @@ function initSbtContract() {
 // ==========================================
 window.SOLANA_CONFIG = {
     rpcs: [
-        'https://api.mainnet-beta.solana.com',
-        'https://rpc.ankr.com/solana'
+        'https://solana.publicnode.com',
+        'https://api.mainnet-beta.solana.com'
     ],
     explorer: 'https://solscan.io',
     commitment: 'confirmed'
@@ -5091,38 +5091,27 @@ async function getTokenBalanceSolana(mintAddress, walletAddress) {
     var rpcs = window.SOLANA_CONFIG.rpcs;
     var mint = new solanaWeb3.PublicKey(mintAddress);
     var owner = new solanaWeb3.PublicKey(walletAddress);
+    var ata = getAssociatedTokenAddress(mint, owner);
 
     for (var i = 0; i < rpcs.length; i++) {
         try {
             console.log('[SOL] Trying RPC[' + i + ']:', rpcs[i]);
             var conn = new solanaWeb3.Connection(rpcs[i], 'confirmed');
-
-            var tokenAccounts = await conn.getTokenAccountsByOwner(
-                owner,
-                { mint: mint },
-                'confirmed'
-            );
-
-            if (tokenAccounts.value && tokenAccounts.value.length > 0) {
-                var tokenPubkey = tokenAccounts.value[0].pubkey;
-                var balance = await conn.getTokenAccountBalance(tokenPubkey, 'confirmed');
-                if (balance && balance.value) {
-                    console.log('[SOL] ACE balance:', balance.value.uiAmount, '(via RPC[' + i + '])');
-                    return {
-                        amount: balance.value.amount,
-                        uiAmount: balance.value.uiAmount || 0,
-                        decimals: balance.value.decimals
-                    };
-                }
+            var balance = await conn.getTokenAccountBalance(ata, 'confirmed');
+            if (balance && balance.value) {
+                console.log('[SOL] ACE balance:', balance.value.uiAmount, '(via RPC[' + i + '])');
+                return {
+                    amount: balance.value.amount,
+                    uiAmount: balance.value.uiAmount || 0,
+                    decimals: balance.value.decimals
+                };
             }
-            console.log('[SOL] No ACE token account found via RPC[' + i + ']');
-            return { amount: '0', uiAmount: 0, decimals: 6 };
         } catch (e) {
             console.error('[SOL] RPC[' + i + '] failed:', e.message || e);
         }
     }
 
-    console.error('[SOL] ALL RPCs failed');
+    console.error('[SOL] ALL RPCs failed for balance');
     return { amount: '0', uiAmount: 0, decimals: 6 };
 }
 
@@ -10231,8 +10220,8 @@ window.convertSbtToBot = convertSbtToBot;
                             }
                         }
 
-                        if (typeof updateRealBalance === 'function') await updateRealBalance();
-                        if (typeof loadOnChainHistory === 'function') await loadOnChainHistory();
+                        if (typeof updateRealBalance === 'function') updateRealBalance();
+                        if (typeof loadOnChainHistory === 'function') loadOnChainHistory();
                     }, 600);
             } catch (err) {
                 console.error('Claim page error:', err);
