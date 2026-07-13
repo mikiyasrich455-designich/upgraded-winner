@@ -93,6 +93,16 @@
         .about-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 0 1px rgba(16, 185, 129, 0.15); }
         @keyframes aboutCardIn { to { opacity: 1; transform: translateY(0) scale(1); } }
         .about-feature { opacity: 0; transform: translateY(16px); animation: aboutCardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+
+        /* Roadmap Animations */
+        .roadmap-phase { opacity: 0; transform: translateY(30px); animation: roadmapSlideIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .roadmap-phase:nth-child(1) { animation-delay: 0.1s; }
+        .roadmap-phase:nth-child(2) { animation-delay: 0.25s; }
+        .roadmap-phase:nth-child(3) { animation-delay: 0.4s; }
+        .roadmap-phase:nth-child(4) { animation-delay: 0.55s; }
+        @keyframes roadmapSlideIn { to { opacity: 1; transform: translateY(0); } }
+        .roadmap-phase .glass-panel { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .roadmap-phase .glass-panel:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
         .about-feature:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
         .about-hero-glow { animation: aboutHeroGlow 3s ease-in-out infinite; }
         @keyframes aboutHeroGlow { 0%, 100% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.1); } 50% { box-shadow: 0 0 40px rgba(16, 185, 129, 0.25); } }
@@ -1183,9 +1193,9 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span class="text-[9px] font-medium">History</span>
             </button>
-            <button id="mNavProfile" class="mobile-nav-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all cursor-pointer">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                <span class="text-[9px] font-medium">Profile</span>
+            <button id="mNavRoadmap" class="mobile-nav-tab flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+                <span class="text-[9px] font-medium">Roadmap</span>
             </button>
         </div>
     </div>
@@ -1206,12 +1216,9 @@
             <button id="navSpecialBtn" class="premium-nav-pill text-zinc-400 text-[13px] font-medium tracking-wide px-6 py-2 rounded-full border border-transparent cursor-pointer">Special Gifts</button>
             <button id="navHistoryBtn" class="premium-nav-pill text-zinc-400 text-[13px] font-medium tracking-wide px-6 py-2 rounded-full border border-transparent cursor-pointer">Gifts History</button>
             <button id="navAboutBtn" class="premium-nav-pill text-zinc-400 text-[13px] font-medium tracking-wide px-6 py-2 rounded-full border border-transparent cursor-pointer">About</button>
+            <button id="navRoadmapBtn" class="premium-nav-pill text-zinc-400 text-[13px] font-medium tracking-wide px-6 py-2 rounded-full border border-transparent cursor-pointer">Roadmap</button>
         </div>
         <div class="flex items-center relative gap-2">
-            <div id="chainBadge" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-950/40 border border-emerald-500/20 text-[10px] text-emerald-400 font-medium transition-all duration-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                BOT Chain
-            </div>
             <div id="tokenSelectorWrap" class="relative">
                 <button id="tokenSelector" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/60 border border-emerald-500/20 cursor-pointer transition-all duration-200 hover:border-emerald-500/40">
                     <img src="https://res.cloudinary.com/dguexkgjw/image/upload/v1783934565/Y9jDf0A3_400x400_1_nppzje.jpg" class="w-5 h-5 rounded-full object-cover" alt="BOT">
@@ -1301,10 +1308,6 @@
             <span class="text-[11px] font-bold text-zinc-200 tracking-wide">GIFT BOT</span>
         </div>
         <div class="flex items-center gap-2">
-            <div id="mobileChainBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/40 border border-emerald-500/20 text-[9px] text-emerald-400 font-medium transition-all duration-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                BOT Chain
-            </div>
             <div id="mobileTokenSelectorWrap" class="relative">
                 <button id="mobileTokenSelector" class="flex items-center gap-1 px-2 py-1 rounded-full bg-zinc-900/60 border border-emerald-500/20 cursor-pointer transition-all">
                     <img src="https://res.cloudinary.com/dguexkgjw/image/upload/v1783934565/Y9jDf0A3_400x400_1_nppzje.jpg" class="w-4 h-4 rounded-full object-cover" alt="BOT">
@@ -3126,6 +3129,193 @@
         </div>
     </main>
 
+    <!-- ====== ROADMAP VIEW ====== -->
+    <div id="roadmapView" class="w-full max-w-4xl mx-auto view-panel-transition hidden pb-16 relative z-10 overflow-y-auto max-h-[calc(100vh-140px)] custom-scrollbar">
+        <div class="text-center mb-14 animate-slide-in">
+            <div class="inline-block rounded-3xl p-1 mb-6">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-emerald-900/20 border border-emerald-500/30 flex items-center justify-center text-4xl mx-auto">🗺️</div>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-bold text-zinc-100 mb-3 tracking-tight">Our Roadmap</h1>
+            <p class="text-sm text-zinc-400 max-w-lg mx-auto leading-relaxed">Building the future of on-chain gifting, one milestone at a time.</p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="relative">
+            <!-- Vertical Line -->
+            <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-emerald-500/60 via-emerald-500/20 to-transparent"></div>
+
+            <!-- Phase 1: COMPLETED -->
+            <div class="relative mb-14 roadmap-phase">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center z-10 shadow-[0_0_20px_rgba(16,185,129,0.3)]">
+                        <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                </div>
+                <div class="md:w-full">
+                    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-emerald-500/20 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-400 to-emerald-600"></div>
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Phase 1</span>
+                            <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">Completed</span>
+                            <span class="text-[10px] text-zinc-500">Q1 2026</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-zinc-100 mb-3">Testnet Launch</h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">BOT Chain Testnet deployment</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">10+ gift types (Crypto Bro, Mystery, Time Lock, etc.)</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">Soulbound NFT minting with custom artwork</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">Secret Gift vault system with AES-256 encryption</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">Multi-chain support (BOT Chain + Solana)</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">Full responsive mobile + desktop UI</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0"><svg class="w-3 h-3 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                                <span class="text-sm text-zinc-300">MetaMask + Phantom wallet integration</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2: IN PROGRESS -->
+            <div class="relative mb-14 roadmap-phase">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center z-10 shadow-[0_0_20px_rgba(245,158,11,0.3)]">
+                        <div class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"></div>
+                    </div>
+                </div>
+                <div class="md:w-full">
+                    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-amber-500/20 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 to-amber-600"></div>
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-400 uppercase tracking-wider">Phase 2</span>
+                            <span class="px-3 py-1 rounded-full bg-amber-500/10 text-[10px] font-bold text-amber-400 uppercase tracking-wider animate-pulse">In Progress</span>
+                            <span class="text-[10px] text-zinc-500">Q2 2026</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-zinc-100 mb-3">Mainnet Launch & Funding</h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div></span>
+                                <span class="text-sm text-zinc-300">Secure first $5K funding for mainnet deployment</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Deploy smart contracts to mainnet</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Security audit of gift vault & SBT contracts</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Launch $ACE token on Solana mainnet</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Landing page + pitch deck for investors</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3: UPCOMING -->
+            <div class="relative mb-14 roadmap-phase">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-blue-500/20 border-2 border-blue-400/50 flex items-center justify-center z-10">
+                        <span class="text-lg">🚀</span>
+                    </div>
+                </div>
+                <div class="md:w-full">
+                    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-blue-500/10 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400/50 to-blue-600/50"></div>
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-[10px] font-bold text-blue-400 uppercase tracking-wider">Phase 3</span>
+                            <span class="text-[10px] text-zinc-500">Q3 2026</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-zinc-100 mb-3">Growth & Ecosystem</h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Launch gifting campaigns & airdrop events</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Partner with NFT projects for co-branded gifts</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Community governance — vote on new gift types</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Gift subscriptions & recurring gifting</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4: VISION -->
+            <div class="relative mb-14 roadmap-phase">
+                <div class="flex items-center justify-center mb-6">
+                    <div class="w-12 h-12 rounded-full bg-purple-500/20 border-2 border-purple-400/50 flex items-center justify-center z-10">
+                        <span class="text-lg">🌐</span>
+                    </div>
+                </div>
+                <div class="md:w-full">
+                    <div class="glass-panel rounded-2xl p-6 md:p-8 border border-purple-500/10 relative overflow-hidden group">
+                        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-400/50 to-purple-600/50"></div>
+                        <div class="flex flex-wrap items-center gap-3 mb-4">
+                            <span class="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-[10px] font-bold text-purple-400 uppercase tracking-wider">Phase 4</span>
+                            <span class="text-[10px] text-zinc-500">Q4 2026+</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-zinc-100 mb-3">Expansion & Mass Adoption</h3>
+                        <div class="space-y-2.5">
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Multi-chain expansion (Ethereum, Base, Polygon)</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Gift BOT mobile app (iOS & Android)</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Enterprise gifting API for brands & projects</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Gift cards integration (Visa, Amazon, etc.)</span>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="mt-0.5 w-5 h-5 rounded-full bg-zinc-700/50 flex items-center justify-center flex-shrink-0"><div class="w-2 h-2 rounded-full bg-zinc-500"></div></span>
+                                <span class="text-sm text-zinc-400">Cross-chain gift bridging</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Success Modal for Special Gifts -->
     <div id="specialSuccessModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/80 backdrop-blur-sm">
         <div class="glass-panel border-emerald-500/30 rounded-3xl p-8 max-w-sm w-full mx-4 text-center space-y-4 success-pop relative overflow-hidden">
@@ -3277,11 +3467,13 @@
             navSpecialBtn: document.getElementById('navSpecialBtn'),
             navHistoryBtn: document.getElementById('navHistoryBtn'),
             navAboutBtn: document.getElementById('navAboutBtn'),
+            navRoadmapBtn: document.getElementById('navRoadmapBtn'),
             homeView: document.getElementById('homeView'),
             giftView: document.getElementById('giftView'),
             specialGiftsView: document.getElementById('specialGiftsView'),
             historyView: document.getElementById('historyView'),
             aboutView: document.getElementById('aboutView'),
+            roadmapView: document.getElementById('roadmapView'),
             globalBody: document.getElementById('globalBody'),
             giftBgOverlay: document.getElementById('giftBgOverlay'),
             particlesContainer: document.getElementById('particlesContainer'),
@@ -4007,12 +4199,12 @@
         function switchLayoutTab(activeButton, viewToShow, bgMode) {
             // Save current view for restoration on reload
             try {
-                const viewMap = { [els.homeView.id]: 'home', [els.giftView.id]: 'gift', [els.specialGiftsView.id]: 'special', [els.historyView.id]: 'history', [els.aboutView.id]: 'about' };
+                const viewMap = { [els.homeView.id]: 'home', [els.giftView.id]: 'gift', [els.specialGiftsView.id]: 'special', [els.historyView.id]: 'history', [els.aboutView.id]: 'about', [els.roadmapView.id]: 'roadmap' };
                 const currentViewId = viewToShow ? viewToShow.id : 'home';
                 sessionStorage.setItem('web3gift_current_view', viewMap[currentViewId] || 'home');
             } catch (e) {}
 
-            [els.navHomeBtn, els.navGiftBtn, els.navSpecialBtn, els.navHistoryBtn, els.navAboutBtn].forEach(btn => {
+            [els.navHomeBtn, els.navGiftBtn, els.navSpecialBtn, els.navHistoryBtn, els.navAboutBtn, els.navRoadmapBtn].forEach(btn => {
                 if (btn === activeButton) {
                     btn.classList.add('active-tab');
                     btn.classList.remove('text-zinc-400');
@@ -4021,7 +4213,7 @@
                     btn.classList.add('text-zinc-400');
                 }
             });
-            [els.homeView, els.giftView, els.specialGiftsView, els.historyView, els.aboutView].forEach(view => {
+            [els.homeView, els.giftView, els.specialGiftsView, els.historyView, els.aboutView, els.roadmapView].forEach(view => {
                 if (view === viewToShow) {
                     view.classList.remove('hidden');
                     setTimeout(() => view.style.opacity = '1', 10);
@@ -4089,6 +4281,9 @@
             switchLayoutTab(els.navAboutBtn, els.aboutView, 'about');
             initAboutAnimations();
         });
+        els.navRoadmapBtn.addEventListener('click', () => {
+            switchLayoutTab(els.navRoadmapBtn, els.roadmapView, 'about');
+        });
 
         // === MOBILE BOTTOM NAV ===
         function switchMobileTab(tab) {
@@ -4099,15 +4294,12 @@
         const mNavGift = document.getElementById('mNavGift');
         const mNavSpecial = document.getElementById('mNavSpecial');
         const mNavHistory = document.getElementById('mNavHistory');
-        const mNavProfile = document.getElementById('mNavProfile');
+        const mNavRoadmap = document.getElementById('mNavRoadmap');
         if (mNavHome) mNavHome.addEventListener('click', () => { switchMobileTab(mNavHome); switchLayoutTab(els.navHomeBtn, els.homeView, 'home'); });
         if (mNavGift) mNavGift.addEventListener('click', () => { switchMobileTab(mNavGift); switchLayoutTab(els.navGiftBtn, els.giftView, 'gift'); });
         if (mNavSpecial) mNavSpecial.addEventListener('click', () => { switchMobileTab(mNavSpecial); switchLayoutTab(els.navSpecialBtn, els.specialGiftsView, 'special'); });
         if (mNavHistory) mNavHistory.addEventListener('click', () => { switchMobileTab(mNavHistory); switchLayoutTab(els.navHistoryBtn, els.historyView, 'gift'); if (typeof loadOnChainHistory === 'function') loadOnChainHistory(); });
-        if (mNavProfile) mNavProfile.addEventListener('click', () => {
-            switchMobileTab(mNavProfile);
-            if (isWalletConnected) { openWalletModal(); } else { openWalletModal(); }
-        });
+        if (mNavRoadmap) mNavRoadmap.addEventListener('click', () => { switchMobileTab(mNavRoadmap); switchLayoutTab(els.navRoadmapBtn, els.roadmapView, 'about'); });
 
         // ==========================================
         // SPECIAL GIFTS LOGIC
@@ -4190,11 +4382,11 @@
         document.getElementById('mySbtGiftsBtn').addEventListener('click', () => {
             els.walletDropdown.classList.remove('show');
             // Hide all views
-            [els.homeView, els.giftView, els.specialGiftsView, els.historyView, els.aboutView].forEach(v => v.classList.add('hidden'));
+            [els.homeView, els.giftView, els.specialGiftsView, els.historyView, els.aboutView, els.roadmapView].forEach(v => v.classList.add('hidden'));
             Object.values(specialViews).forEach(v => v.classList.add('hidden'));
             document.getElementById('mySbtGiftsView').classList.remove('hidden');
             // Update nav
-            [els.navHomeBtn, els.navGiftBtn, els.navSpecialBtn, els.navHistoryBtn, els.navAboutBtn].forEach(btn => {
+            [els.navHomeBtn, els.navGiftBtn, els.navSpecialBtn, els.navHistoryBtn, els.navAboutBtn, els.navRoadmapBtn].forEach(btn => {
                 btn.classList.remove('active-tab');
                 btn.classList.add('text-zinc-400');
             });
@@ -8097,7 +8289,8 @@ window.convertSbtToBot = convertSbtToBot;
                             'gift': els.navGiftBtn,
                             'special': els.navSpecialBtn,
                             'history': els.navHistoryBtn,
-                            'about': els.navAboutBtn
+                            'about': els.navAboutBtn,
+                            'roadmap': els.navRoadmapBtn
                         };
                         const btn = viewBtnMap[savedView];
                         if (btn) {
@@ -8106,7 +8299,8 @@ window.convertSbtToBot = convertSbtToBot;
                                 'gift': [els.giftView, 'gift'],
                                 'special': [els.specialGiftsView, 'special'],
                                 'history': [els.historyView, 'gift'],
-                                'about': [els.aboutView, 'about']
+                                'about': [els.aboutView, 'about'],
+                                'roadmap': [els.roadmapView, 'about']
                             };
                             const v = viewMap[savedView];
                             if (v) switchLayoutTab(btn, v[0], v[1]);
