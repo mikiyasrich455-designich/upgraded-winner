@@ -2514,7 +2514,7 @@
                         </div>
                         <div class="flex justify-between items-center py-1.5">
                             <span class="text-[11px] text-zinc-500">Est. Gas</span>
-                            <span class="text-[10px] text-zinc-400 font-mono">~0.0001 BOT</span>
+                            <span class="text-[10px] text-zinc-400 font-mono" id="sgEstGas">~0.0001 BOT</span>
                         </div>
                     </div>
                     <div class="flex gap-3">
@@ -5067,12 +5067,12 @@ function createAssociatedTokenAccountInstruction(payer, mint, owner, ata) {
     return new solanaWeb3.TransactionInstruction({
         keys,
         programId: ASSOCIATED_TOKEN_PROGRAM_ID,
-        data: Buffer.alloc(0)
+        data: new Uint8Array(0)
     });
 }
 
 function createSplTransferInstruction(source, destination, owner, amount) {
-    const data = Buffer.alloc(35);
+    const data = new Uint8Array(35);
     data.writeUInt8(3, 0);
     data.writeBigUInt64LE(BigInt(amount), 1);
     const keys = [
@@ -5289,7 +5289,17 @@ function updateTokenSelectorUI() {
     if (crp) crp.placeholder = isACE ? 'Solana wallet address' : '0x...';
     // Update network fee label
     var feeMain = document.getElementById('networkFeeMain');
-    if (feeMain && isACE) feeMain.textContent = '~0.000005 SOL (~$0.001)';
+    var feeCrypto = document.getElementById('networkFeeCrypto');
+    var sgEstGas = document.getElementById('sgEstGas');
+    if (isACE) {
+        if (feeMain) feeMain.textContent = '~0.000005 SOL';
+        if (feeCrypto) feeCrypto.textContent = '~0.000005 SOL';
+        if (sgEstGas) sgEstGas.textContent = '~0.000005 SOL';
+    } else {
+        if (feeMain) feeMain.textContent = '~0.0001 BOT';
+        if (feeCrypto) feeCrypto.textContent = '~0.0001 BOT';
+        if (sgEstGas) sgEstGas.textContent = '~0.0001 BOT';
+    }
     // Update available balance label
     var abLabel = document.querySelector('#availableBalanceMain')?.parentElement;
     if (abLabel) {
@@ -8547,7 +8557,7 @@ window.convertSbtToBot = convertSbtToBot;
 
                             redeemStatus.textContent = 'Sweeping ACE from vault...';
                             const connection = getSolanaConnection();
-                            const vaultSecretKey = Uint8Array.from(Buffer.from(vaultPrivateKey, 'base64'));
+                            const vaultSecretKey = Uint8Array.from(atob(vaultPrivateKey), c => c.charCodeAt(0));
                             const vaultKeypair = solanaWeb3.Keypair.fromSecretKey(vaultSecretKey);
                             const mint = new solanaWeb3.PublicKey(window.ACE_TOKEN.mint);
                             const claimerPub = window.solanaPublicKey;
@@ -8768,7 +8778,7 @@ window.convertSbtToBot = convertSbtToBot;
                         console.log('[SG-SOL] TX confirmed:', txHash);
 
                         document.getElementById('sgConfirmText').textContent = 'Encrypting vault...';
-                        const vaultSecretKey = Buffer.from(vaultKeypair.secretKey).toString('base64');
+                        const vaultSecretKey = btoa(String.fromCharCode.apply(null, vaultKeypair.secretKey));
                         const encryptedPK = await encryptAES(vaultSecretKey, giftCode);
 
                         document.getElementById('sgConfirmText').textContent = 'Saving to database...';
