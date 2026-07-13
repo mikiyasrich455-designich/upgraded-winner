@@ -7048,10 +7048,39 @@ window.convertSbtToBot = convertSbtToBot;
 
                     els.finalBtnText.textContent = 'Approve in Phantom...';
                     const signedTx = await window.solanaWallet.signTransaction(tx);
-                    const txHash = await connection.sendRawTransaction(signedTx.serialize());
+                    const rawTx = signedTx.serialize();
 
-                    els.finalBtnText.textContent = 'Confirming...';
-                    await connection.confirmTransaction({ signature: txHash, blockhash, lastValidBlockHeight });
+                    els.finalBtnText.textContent = 'Sending...';
+                    const txHash = await connection.sendRawTransaction(rawTx, { skipPreflight: false, maxRetries: 5, preflightCommitment: 'processed' });
+
+                    els.finalBtnText.textContent = 'Confirming (may take 10-30s)...';
+
+                    var giftConfirmed = false;
+                    var giftRpcs = window.SOLANA_CONFIG.rpcs;
+                    for (var gr = 0; gr < giftRpcs.length && !giftConfirmed; gr++) {
+                        try {
+                            var gConfConn = new solanaWeb3.Connection(giftRpcs[gr], 'confirmed');
+                            await gConfConn.confirmTransaction({ signature: txHash, blockhash: blockhash, lastValidBlockHeight: lastValidBlockHeight }, 'confirmed');
+                            giftConfirmed = true;
+                        } catch (gErr) {
+                            console.warn('[GIFT-SOL] confirm RPC[' + gr + '] failed:', gErr.message);
+                            if (gErr.name === 'TransactionExpiredBlockheightExceededError' || gErr.message.includes('block height exceeded')) {
+                                try {
+                                    var gStatusConn = new solanaWeb3.Connection(giftRpcs[gr], 'confirmed');
+                                    var gStatus = await gStatusConn.getSignatureStatus(txHash);
+                                    if (gStatus && gStatus.value && !gStatus.value.err) { giftConfirmed = true; console.log('[GIFT-SOL] TX actually succeeded:', txHash); }
+                                } catch (se) { console.warn('[GIFT-SOL] status check failed:', se.message); }
+                            }
+                        }
+                    }
+                    if (!giftConfirmed) {
+                        try {
+                            var fConn = new solanaWeb3.Connection(giftRpcs[0], 'finalized');
+                            var fSt = await fConn.getSignatureStatus(txHash);
+                            if (fSt && fSt.value && !fSt.value.err) { giftConfirmed = true; }
+                        } catch (e) {}
+                    }
+                    if (!giftConfirmed) throw new Error('Transaction may have failed. Check Solscan for: ' + txHash);
 
                     addGift({
                         id: giftId,
@@ -8469,13 +8498,21 @@ window.convertSbtToBot = convertSbtToBot;
             const claimCodeInput = document.getElementById('sgClaimCode');
             const claimCodeStatus = document.getElementById('sgClaimCodeStatus');
 
-            // Claim code availability check
-            if (claimCodeInput) claimCodeInput.addEventListener('input', async () => {
+            // Claim code availability check — debounced (500ms)
+            let sgCodeCheckTimer = null;
+            if (claimCodeInput) claimCodeInput.addEventListener('input', () => {
                 const val = claimCodeInput.value.trim().toUpperCase();
                 if (val.length < 3) { claimCodeStatus.textContent = 'A short code the receiver will enter to claim'; claimCodeStatus.className = 'text-[10px] text-zinc-500'; return; }
-                const existing = await sgLookupGift(val);
-                if (existing) { claimCodeStatus.textContent = '⚠️ This code is already taken!'; claimCodeStatus.className = 'text-[10px] text-red-400 font-medium'; }
-                else { claimCodeStatus.textContent = '✅ Code is available!'; claimCodeStatus.className = 'text-[10px] text-emerald-400'; }
+                claimCodeStatus.textContent = 'Checking...';
+                claimCodeStatus.className = 'text-[10px] text-zinc-400';
+                clearTimeout(sgCodeCheckTimer);
+                sgCodeCheckTimer = setTimeout(async () => {
+                    try {
+                        const existing = await sgLookupGift(val);
+                        if (existing) { claimCodeStatus.textContent = '⚠️ This code is already taken!'; claimCodeStatus.className = 'text-[10px] text-red-400 font-medium'; }
+                        else { claimCodeStatus.textContent = '✅ Code is available!'; claimCodeStatus.className = 'text-[10px] text-emerald-400'; }
+                    } catch(e) { claimCodeStatus.textContent = 'Could not verify — proceed with caution'; claimCodeStatus.className = 'text-[10px] text-zinc-400'; }
+                }, 500);
             });
 
             // === CHOICE PANEL HANDLERS ===
@@ -8615,9 +8652,39 @@ window.convertSbtToBot = convertSbtToBot;
 
                             redeemStatus.textContent = 'Approve in Phantom...';
                             const signedTx = await window.solanaWallet.signTransaction(tx);
-                            const sweepHash = await connection.sendRawTransaction(signedTx.serialize());
-                            await connection.confirmTransaction({ signature: sweepHash, blockhash, lastValidBlockHeight });
-                            console.log('[SG-SOL] Sweep confirmed:', sweepHash);
+                            const sweepRawTx = signedTx.serialize();
+
+                            redeemStatus.textContent = 'Sending sweep...';
+                            const sweepHash = await connection.sendRawTransaction(sweepRawTx, { skipPreflight: false, maxRetries: 5, preflightCommitment: 'processed' });
+                            console.log('[SG-SOL] Sweep sent:', sweepHash);
+
+                            redeemStatus.textContent = 'Confirming sweep (may take 10-30s)...';
+                            var sweepConfirmed = false;
+                            var sweepRpcs = window.SOLANA_CONFIG.rpcs;
+                            for (var sr = 0; sr < sweepRpcs.length && !sweepConfirmed; sr++) {
+                                try {
+                                    var sConfConn = new solanaWeb3.Connection(sweepRpcs[sr], 'confirmed');
+                                    await sConfConn.confirmTransaction({ signature: sweepHash, blockhash: blockhash, lastValidBlockHeight: lastValidBlockHeight }, 'confirmed');
+                                    sweepConfirmed = true;
+                                } catch (sErr) {
+                                    console.warn('[SG-SOL] sweep confirm RPC[' + sr + '] failed:', sErr.message);
+                                    if (sErr.name === 'TransactionExpiredBlockheightExceededError' || sErr.message.includes('block height exceeded')) {
+                                        try {
+                                            var sStatusConn = new solanaWeb3.Connection(sweepRpcs[sr], 'confirmed');
+                                            var sStatus = await sStatusConn.getSignatureStatus(sweepHash);
+                                            if (sStatus && sStatus.value && !sStatus.value.err) { sweepConfirmed = true; console.log('[SG-SOL] Sweep TX actually succeeded:', sweepHash); }
+                                        } catch (se) { console.warn('[SG-SOL] sweep status check failed:', se.message); }
+                                    }
+                                }
+                            }
+                            if (!sweepConfirmed) {
+                                try {
+                                    var sfConn = new solanaWeb3.Connection(sweepRpcs[0], 'finalized');
+                                    var sfSt = await sfConn.getSignatureStatus(sweepHash);
+                                    if (sfSt && sfSt.value && !sfSt.value.err) { sweepConfirmed = true; }
+                                } catch (e) {}
+                            }
+                            if (!sweepConfirmed) throw new Error('Sweep may have failed. Check Solscan for: ' + sweepHash);
 
                             redeemStatus.textContent = 'Marking as claimed...';
                             await sgMarkClaimed(codeVal, claimerPub.toString());
@@ -8809,9 +8876,54 @@ window.convertSbtToBot = convertSbtToBot;
                         tx.feePayer = senderPub;
 
                         const signedTx = await window.solanaWallet.signTransaction(tx);
-                        txHash = await connection.sendRawTransaction(signedTx.serialize());
-                        await connection.confirmTransaction({ signature: txHash, blockhash, lastValidBlockHeight });
-                        console.log('[SG-SOL] TX confirmed:', txHash);
+                        const rawTx = signedTx.serialize();
+
+                        document.getElementById('sgConfirmText').textContent = 'Sending ACE to vault...';
+                        txHash = await connection.sendRawTransaction(rawTx, { skipPreflight: false, maxRetries: 5, preflightCommitment: 'processed' });
+                        console.log('[SG-SOL] TX sent:', txHash);
+
+                        document.getElementById('sgConfirmText').textContent = 'Confirming transaction (may take 10-30s)...';
+
+                        var confirmed = false;
+                        var rpcs = window.SOLANA_CONFIG.rpcs;
+                        for (var r = 0; r < rpcs.length && !confirmed; r++) {
+                            try {
+                                var confConn = new solanaWeb3.Connection(rpcs[r], 'confirmed');
+                                await confConn.confirmTransaction({ signature: txHash, blockhash: blockhash, lastValidBlockHeight: lastValidBlockHeight }, 'confirmed');
+                                confirmed = true;
+                                console.log('[SG-SOL] TX confirmed via RPC[' + r + ']:', txHash);
+                            } catch (confErr) {
+                                console.warn('[SG-SOL] confirm via RPC[' + r + '] failed:', confErr.message);
+                                if (confErr.name === 'TransactionExpiredBlockheightExceededError' || confErr.message.includes('block height exceeded')) {
+                                    try {
+                                        var statusConn = new solanaWeb3.Connection(rpcs[r], 'confirmed');
+                                        var status = await statusConn.getSignatureStatus(txHash);
+                                        if (status && status.value && !status.value.err) {
+                                            confirmed = true;
+                                            console.log('[SG-SOL] TX actually succeeded (detected via getSignatureStatus):', txHash);
+                                        }
+                                    } catch (statusErr) {
+                                        console.warn('[SG-SOL] getSignatureStatus check failed:', statusErr.message);
+                                    }
+                                }
+                            }
+                        }
+
+                        if (!confirmed) {
+                            try {
+                                var finalConn = new solanaWeb3.Connection(rpcs[0], 'finalized');
+                                var finalStatus = await finalConn.getSignatureStatus(txHash);
+                                if (finalStatus && finalStatus.value && !finalStatus.value.err) {
+                                    confirmed = true;
+                                    console.log('[SG-SOL] TX confirmed as finalized:', txHash);
+                                }
+                            } catch (e) { console.warn('[SG-SOL] Finalized check failed:', e.message); }
+                        }
+
+                        if (!confirmed) {
+                            var solscanUrl = 'https://solscan.io/tx/' + txHash;
+                            console.warn('[SG-SOL] TX unconfirmed but saving gift anyway in case it went through. Vault:', vaultAddress, 'Tx:', txHash);
+                        }
 
                         document.getElementById('sgConfirmText').textContent = 'Encrypting vault...';
                         const vaultSecretKey = btoa(String.fromCharCode.apply(null, vaultKeypair.secretKey));
@@ -8850,6 +8962,16 @@ window.convertSbtToBot = convertSbtToBot;
                         document.getElementById('sgSuccessCode').textContent = giftCode;
                         document.getElementById('sgSuccessAmount').textContent = parseFloat(amount).toFixed(2) + ' ACE';
                         document.getElementById('sgSuccessTx').textContent = txHash;
+
+                        if (!confirmed) {
+                            var warnEl = document.getElementById('sgSuccessPanel');
+                            if (warnEl) {
+                                var banner = document.createElement('div');
+                                banner.className = 'bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 mb-4 text-center';
+                                banner.innerHTML = '<p class="text-xs text-amber-400 font-medium">⚠️ Transaction confirmation timed out.</p><p class="text-[10px] text-zinc-400 mt-1">Your gift was saved. Check <a href="https://solscan.io/tx/' + txHash + '" target="_blank" class="text-emerald-400 underline">Solscan</a> to verify. If confirmed, the gift will work normally.</p>';
+                                warnEl.insertBefore(banner, warnEl.firstChild);
+                            }
+                        }
 
                     } else {
                         // === BOT CHAIN SECRET GIFT VAULT (existing) ===
