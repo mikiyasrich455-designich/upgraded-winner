@@ -1513,7 +1513,7 @@
                     <div class="space-y-2">
                         <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase">Recipient Address</label>
                         <div class="relative">
-                            <input type="text" id="recipientInput" placeholder="0x..." class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 pl-10 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 input-glow transition font-mono">
+                            <input type="text" id="recipientInput" placeholder="Recipient address" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 pl-10 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 input-glow transition font-mono">
                             <div class="absolute left-3.5 top-1/2 -translate-y-1/2">
                                 <svg class="w-4 h-4 text-zinc-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                             </div>
@@ -1535,7 +1535,7 @@
                         <div class="relative">
                             <input type="number" id="amountInput" placeholder="0.0" step="0.001" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 pr-16 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 input-glow transition font-mono text-lg">
                             <div class="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <span class="text-xs text-emerald-400 font-medium">$BOT</span>
+                                <span class="text-xs text-emerald-400 font-medium gift-amount-token">$BOT</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between text-[10px] text-zinc-500">
@@ -1647,7 +1647,7 @@
                         <div class="relative">
                             <input type="number" id="cryptoAmountInput" placeholder="0.0" step="0.001" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 pr-16 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 crypto-input-glow transition font-mono text-lg">
                             <div class="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                                <span class="text-xs text-emerald-400 font-medium">$BOT</span>
+                                <span class="text-xs text-emerald-400 font-medium gift-amount-token">$BOT</span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between text-[10px] text-zinc-500">
@@ -4991,7 +4991,8 @@ function initSbtContract() {
 window.SOLANA_CONFIG = {
     rpc: 'https://api.mainnet-beta.solana.com',
     explorer: 'https://solscan.io',
-    commitment: 'confirmed'
+    commitment: 'confirmed',
+    secondaryRpc: 'https://solana-mainnet.g.alchemy.com/v2/demo'
 };
 window.ACE_TOKEN = {
     mint: 'GnHpRsrcyfHSMZNzmpjAzTFQA26vnbRMzbKQ11ZKpump',
@@ -5082,14 +5083,50 @@ async function getTokenBalanceSolana(mintAddress, walletAddress) {
         const mint = new solanaWeb3.PublicKey(mintAddress);
         const owner = new solanaWeb3.PublicKey(walletAddress);
         const ata = getAssociatedTokenAddress(mint, owner);
-        const balance = await connection.getTokenAccountBalance(ata);
-        return {
-            amount: balance.value.amount,
-            uiAmount: balance.value.uiAmount || 0,
-            decimals: balance.value.decimals
-        };
+        console.log('[SOL] Querying ACE balance for:', walletAddress.slice(0,8) + '...');
+
+        // Method 1: Direct ATA balance
+        try {
+            const balance = await connection.getTokenAccountBalance(ata, 'confirmed');
+            if (balance && balance.value) {
+                console.log('[SOL] ACE balance:', balance.value.uiAmount);
+                return {
+                    amount: balance.value.amount,
+                    uiAmount: balance.value.uiAmount || 0,
+                    decimals: balance.value.decimals
+                };
+            }
+        } catch (e1) {
+            console.warn('[SOL] Direct ATA query failed, trying getTokenAccountsByOwner:', e1.message);
+        }
+
+        // Method 2: Find token account by owner (more reliable)
+        try {
+            const tokenAccounts = await connection.getTokenAccountsByOwner(
+                owner,
+                { mint: mint },
+                'confirmed'
+            );
+            if (tokenAccounts.value && tokenAccounts.value.length > 0) {
+                const tokenPubkey = tokenAccounts.value[0].pubkey;
+                const balance = await connection.getTokenAccountBalance(tokenPubkey, 'confirmed');
+                if (balance && balance.value) {
+                    console.log('[SOL] ACE balance (via owner lookup):', balance.value.uiAmount);
+                    return {
+                        amount: balance.value.amount,
+                        uiAmount: balance.value.uiAmount || 0,
+                        decimals: balance.value.decimals
+                    };
+                }
+            }
+            console.log('[SOL] No ACE token account found for this wallet');
+        } catch (e2) {
+            console.error('[SOL] Owner lookup failed:', e2.message);
+        }
+
+        return { amount: '0', uiAmount: 0, decimals: 6 };
     } catch (e) {
-        console.warn('[SOL] Token balance error:', e);
+        console.error('[SOL] Token balance error:', e.message || e);
         return { amount: '0', uiAmount: 0, decimals: 6 };
     }
 }
@@ -5118,6 +5155,20 @@ async function connectPhantomWallet() {
     }
 
     try {
+        // If already connected, just get the public key
+        if (provider.isConnected && provider.publicKey) {
+            window.solanaWallet = provider;
+            window.solanaPublicKey = provider.publicKey;
+            const address = provider.publicKey.toString();
+            console.log('[SOL] Phantom already connected:', address);
+            provider.on('disconnect', () => {
+                console.log('[SOL] Phantom disconnected');
+                window.solanaWallet = null;
+                window.solanaPublicKey = null;
+            });
+            return address;
+        }
+
         const resp = await provider.connect();
         window.solanaWallet = provider;
         window.solanaPublicKey = resp.publicKey;
@@ -5147,9 +5198,13 @@ async function disconnectPhantomWallet() {
         if (window.solanaWallet) {
             await window.solanaWallet.disconnect();
         }
-    } catch (e) {}
+    } catch (e) {
+        console.warn('[SOL] Phantom disconnect error:', e);
+    }
     window.solanaWallet = null;
     window.solanaPublicKey = null;
+    // Force clear connection state
+    window.solanaConnection = null;
 }
 
 // ==========================================
@@ -5238,6 +5293,22 @@ function updateTokenSelectorUI() {
             el.textContent = el.textContent.replace(/Amount \(\$[A-Z]+\)/, 'Amount (' + tokenSym + ')');
         }
     });
+    // Update gift form amount token label
+    document.querySelectorAll('.gift-amount-token').forEach(el => { el.textContent = tokenSym; });
+    // Update recipient placeholder
+    var rp = document.getElementById('recipientInput');
+    if (rp) rp.placeholder = isACE ? 'Solana wallet address' : '0x...';
+    var crp = document.getElementById('cryptoRecipientInput');
+    if (crp) crp.placeholder = isACE ? 'Solana wallet address' : '0x...';
+    // Update network fee label
+    var feeMain = document.getElementById('networkFeeMain');
+    if (feeMain && isACE) feeMain.textContent = '~0.000005 SOL (~$0.001)';
+    // Update available balance label
+    var abLabel = document.querySelector('#availableBalanceMain')?.parentElement;
+    if (abLabel) {
+        var spans = abLabel.querySelectorAll('span');
+        spans.forEach(s => { if (s.id !== 'availableBalanceMain' && s.textContent.includes('$')) s.textContent = '$' + symbol; });
+    }
 }
 
 async function handleSolanaWalletConnected() {
@@ -5264,6 +5335,12 @@ async function handleSolanaWalletConnected() {
     if (npn) { npn.textContent = addr.slice(0, 4) + '...' + addr.slice(-4); npn.classList.remove('hidden'); }
     var dpa = document.getElementById('dropdownProfileAddress');
     if (dpa) dpa.textContent = addr.slice(0, 4) + '...' + addr.slice(-4);
+
+    // Update mobile wallet bar
+    var mwt = document.getElementById('mobileWalletText');
+    if (mwt) mwt.textContent = addr.slice(0, 4) + '...' + addr.slice(-4);
+    var mwb = document.getElementById('mobileWalletBtn');
+    if (mwb) { mwb.style.borderColor = 'rgba(168,85,247,0.5)'; mwb.style.color = '#c084fc'; }
 
     // Update explorer link for Solana
     var veb = document.getElementById('viewExplorerBtn');
@@ -6337,7 +6414,10 @@ window.convertSbtToBot = convertSbtToBot;
             if (sbtContainer) sbtContainer.innerHTML = '<div class="text-center text-zinc-500 text-xs py-8">No Soulbound Gifts yet</div>';
 
             // Mark as explicitly disconnected so we don't auto-reconnect
-            try { sessionStorage.setItem('web3gift_explicit_disconnect', 'true'); } catch (e) {}
+            // Only when fully disconnecting, NOT when switching tokens
+            if (!skipTokenReset) {
+                try { sessionStorage.setItem('web3gift_explicit_disconnect', 'true'); } catch (e) {}
+            }
         };
 
         window.copyAddress = function() {
