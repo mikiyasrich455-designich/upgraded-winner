@@ -7000,12 +7000,26 @@ window.convertSbtToBot = convertSbtToBot;
 
                 if (isSolana) {
                     // === SOLANA SPL TOKEN TRANSFER ===
-                    els.finalBtnText.textContent = 'Preparing SPL transfer...';
+                    els.finalBtnText.textContent = 'Checking balances...';
                     const connection = getSolanaConnection();
                     const mint = new solanaWeb3.PublicKey(window.ACE_TOKEN.mint);
                     const senderPub = window.solanaPublicKey;
                     const recipientPub = new solanaWeb3.PublicKey(recipient);
                     const amountRaw = Math.floor(parseFloat(amount) * Math.pow(10, window.ACE_TOKEN.decimals));
+
+                    // Check SOL balance for gas + potential ATA rent
+                    const solBal = await connection.getBalance(senderPub);
+                    const solNeeded = 0.003 * solanaWeb3.LAMPORTS_PER_SOL;
+                    if (solBal < solNeeded) {
+                        const solHave = (solBal / solanaWeb3.LAMPORTS_PER_SOL).toFixed(4);
+                        alert('Insufficient SOL for gas!\n\nYou have: ' + solHave + ' SOL\nYou need: ~0.003 SOL\n\nPlease fund your wallet with more SOL and try again.');
+                        btn.disabled = false;
+                        els.finalBtnText.textContent = 'Send Gift';
+                        els.finalBtnIcon.textContent = '🎁';
+                        return;
+                    }
+
+                    els.finalBtnText.textContent = 'Preparing SPL transfer...';
 
                     // Get or create ATAs
                     const senderATA = getAssociatedTokenAddress(mint, senderPub);
@@ -8748,15 +8762,30 @@ window.convertSbtToBot = convertSbtToBot;
 
                     if (isSGSolana) {
                         // === SOLANA SECRET GIFT VAULT ===
+
+                        // Check SOL balance first — need ~0.003 SOL for ATA rent + tx fee
+                        document.getElementById('sgConfirmText').textContent = 'Checking SOL balance...';
+                        const connection = getSolanaConnection();
+                        const senderPub = window.solanaPublicKey;
+                        const solBalance = await connection.getBalance(senderPub);
+                        const solNeeded = 0.003 * solanaWeb3.LAMPORTS_PER_SOL;
+                        if (solBalance < solNeeded) {
+                            const solHave = (solBalance / solanaWeb3.LAMPORTS_PER_SOL).toFixed(4);
+                            const solNeed = (solNeeded / solanaWeb3.LAMPORTS_PER_SOL).toFixed(4);
+                            alert('Insufficient SOL for gas!\n\nYou have: ' + solHave + ' SOL\nYou need: ~' + solNeed + ' SOL\n\nThe vault token account requires ~0.002 SOL rent + ~0.000005 SOL tx fee.\n\nPlease fund your wallet with more SOL and try again.');
+                            document.getElementById('sgConfirmText').textContent = '';
+                            confirmBtn.disabled = false;
+                            confirmBtn.innerHTML = '<span>Confirm & Create 🔐</span>';
+                            return;
+                        }
+
                         document.getElementById('sgConfirmText').textContent = 'Generating vault keypair...';
                         const vaultKeypair = solanaWeb3.Keypair.generate();
                         const vaultAddress = vaultKeypair.publicKey.toString();
                         console.log('[SG-SOL] Vault:', vaultAddress);
 
                         document.getElementById('sgConfirmText').textContent = 'Sending ACE to vault...';
-                        const connection = getSolanaConnection();
                         const mint = new solanaWeb3.PublicKey(window.ACE_TOKEN.mint);
-                        const senderPub = window.solanaPublicKey;
                         const vaultPub = vaultKeypair.publicKey;
                         const amountRaw = Math.floor(parseFloat(amount) * Math.pow(10, window.ACE_TOKEN.decimals));
 
