@@ -1596,7 +1596,7 @@
                                 <span class="text-[10px] text-emerald-400/70 uppercase tracking-wider font-medium">Amount</span>
                                 <div class="flex items-baseline gap-1">
                                     <span id="cryptoCardAmountDisplay" class="crypto-amount-text text-2xl font-bold text-emerald-400 font-mono tracking-tight">0.0</span>
-                                    <span class="text-xs text-emerald-500/60 font-medium">$BOT</span>
+                                    <span class="text-xs text-emerald-500/60 font-medium gift-amount-token">$BOT</span>
                                 </div>
                             </div>
                         </div>
@@ -2368,7 +2368,7 @@
                                 <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/40 border border-orange-500/20 backdrop-blur-sm mb-3">
                                     <span class="text-xs text-orange-300 font-medium">Amount</span>
                                     <span id="sgPreviewAmount" class="text-xl font-bold text-orange-400 font-mono tracking-tight">0.0</span>
-                                    <span class="text-[10px] text-orange-400/60">$BOT</span>
+                                    <span class="text-[10px] text-orange-400/60 sg-token-label">$BOT</span>
                                 </div>
                                 <p id="sgPreviewMessage" class="text-white/80 text-xs font-medium leading-relaxed italic min-h-[1.5em]">Your secret message here...</p>
                             </div>
@@ -2382,10 +2382,10 @@
                             <p class="text-[9px] text-orange-400/60 mt-0.5">Anyone with the claim code can redeem this gift</p>
                         </div>
                         <div class="space-y-2">
-                            <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase">Amount ($BOT)</label>
+                            <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase sg-amount-label">Amount ($BOT)</label>
                             <div class="relative">
                                 <input type="number" id="sgAmount" placeholder="0.0" step="0.001" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 pr-16 text-xs text-zinc-100 focus:outline-none focus:border-orange-500/50 input-glow transition font-mono text-lg">
-                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 font-medium">$BOT</span>
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-zinc-500 font-medium sg-token-label">$BOT</span>
                             </div>
                             <p class="text-[10px] text-zinc-600">Est: <span id="sgUsdEstimate" class="text-zinc-500">$0.00</span></p>
                         </div>
@@ -2490,7 +2490,7 @@
                             <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
                                 <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-black/50 border border-orange-500/20 backdrop-blur-sm">
                                     <span class="text-sm font-bold text-orange-400 font-mono" id="sgFinalAmount">0.0</span>
-                                    <span class="text-[9px] text-orange-400/60">$BOT</span>
+                                    <span class="text-[9px] text-orange-400/60 sg-token-label">$BOT</span>
                                 </div>
                                 <span class="text-xs px-2.5 py-1 rounded-lg bg-orange-500/20 border border-orange-500/30 text-orange-300 font-medium">🔐 Secret Gift</span>
                             </div>
@@ -2603,7 +2603,7 @@
                     <input type="text" id="gaslessRecipient" placeholder="0x..." class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 input-glow transition font-mono">
                 </div>
                 <div class="space-y-2">
-                    <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase">Amount ($BOT)</label>
+                    <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase sg-amount-label">Amount ($BOT)</label>
                     <input type="number" id="gaslessAmount" placeholder="0.0" step="0.001" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 text-xs text-zinc-100 focus:outline-none focus:border-emerald-500/50 input-glow transition font-mono text-lg">
                 </div>
                 <div class="space-y-2">
@@ -2668,7 +2668,7 @@
                 <div id="mysteryRevealPanel" class="hidden bg-zinc-950/50 rounded-2xl p-6 border border-zinc-700/30 text-center mb-6">
                     <div class="text-[10px] text-amber-400/60 uppercase tracking-widest mb-2">VRF Randomness Verified</div>
                     <div id="mysteryResultAmount" class="text-4xl font-bold text-amber-400 font-mono mb-1">0.00</div>
-                    <div class="text-xs text-zinc-400 mb-3">$BOT + <span id="mysteryResultGift" class="text-white font-medium">Diamond Hands</span> NFT</div>
+                    <div class="text-xs text-zinc-400 mb-3"><span class="mystery-result-token">$BOT</span> + <span id="mysteryResultGift" class="text-white font-medium">Diamond Hands</span> NFT</div>
                     <div class="text-[10px] text-zinc-600 font-mono break-all" id="mysteryVrfProof">0x...</div>
                 </div>
 
@@ -2839,7 +2839,7 @@
                 </div>
                 <!-- Amount -->
                 <div class="space-y-2">
-                    <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase">Amount ($BOT)</label>
+                    <label class="text-[11px] tracking-wide text-zinc-400 font-medium block uppercase sg-amount-label">Amount ($BOT)</label>
                     <input type="number" id="timeAmount" placeholder="0.0" step="0.001" class="w-full bg-zinc-950/80 border border-zinc-700/50 rounded-xl p-3.5 text-xs text-zinc-100 focus:outline-none focus:border-slate-500/50 input-glow transition font-mono text-lg">
                 </div>
 
@@ -5285,6 +5285,10 @@ function updateTokenSelectorUI() {
     });
     // Update gift form amount token label
     document.querySelectorAll('.gift-amount-token').forEach(el => { el.textContent = tokenSym; });
+    // Update Secret Gift form labels
+    document.querySelectorAll('.sg-token-label').forEach(el => { el.textContent = tokenSym; });
+    document.querySelectorAll('.sg-amount-label').forEach(el => { el.textContent = 'Amount (' + tokenSym + ')'; });
+    document.querySelectorAll('.mystery-result-token').forEach(el => { el.textContent = tokenSym; });
     // Update recipient placeholder
     var rp = document.getElementById('recipientInput');
     if (rp) rp.placeholder = isACE ? 'Solana wallet address' : '0x...';
@@ -5531,8 +5535,8 @@ if (mintSbtBtn) mintSbtBtn.addEventListener('click', async () => {
         const reviewSenderName = sbtSenderName && sbtSenderName.value.trim() ? sbtSenderName.value.trim() : (realWalletAddress ? realWalletAddress.slice(0,6)+'...'+realWalletAddress.slice(-4) : 'Anonymous');
         const senderNameEl = document.getElementById('soulboundFinalSenderName');
         if (senderNameEl) senderNameEl.textContent = reviewSenderName;
-        soulboundFinalAmountDetail.textContent = (sbtAmount.value || '0.0') + ' $BOT';
-        soulboundFinalFee.textContent = sbtNetworkFee ? sbtNetworkFee.textContent : '~0.0000 BOT';
+        soulboundFinalAmountDetail.textContent = (sbtAmount.value || '0.0') + ' $' + window.CURRENT_TOKEN;
+        soulboundFinalFee.textContent = sbtNetworkFee ? sbtNetworkFee.textContent : '~0.0000 ' + window.CURRENT_TOKEN;
         const grid = document.querySelector('#soulboundView > .grid');
         if (grid) {
             grid.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
@@ -6446,7 +6450,7 @@ window.convertSbtToBot = convertSbtToBot;
                 const num = parseFloat(formatted);
 
                 const wb = document.getElementById('walletBalanceDisplay');
-                if (wb) wb.innerHTML = `${num.toFixed(4)} <span class="text-xs text-zinc-500">$BOT</span>`;
+                if (wb) wb.innerHTML = `${num.toFixed(4)} <span class="text-xs text-zinc-500">${window.CURRENT_TOKEN === 'ACE' ? '$ACE' : '$BOT'}</span>`;
                 const am = document.getElementById('availableBalanceMain');
                 if (am) am.textContent = num.toFixed(4);
                 const ac = document.getElementById('availableBalanceCrypto');
@@ -7213,7 +7217,7 @@ window.convertSbtToBot = convertSbtToBot;
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
                         <div class="hist-amount">-${parseFloat(amount).toFixed(4)}</div>
-                        <div style="font-size:10px;color:#71717a;">$BOT</div>
+                        <div style="font-size:10px;color:#71717a;">${window.CURRENT_TOKEN === 'ACE' ? '$ACE' : '$BOT'}</div>
                     </div>
                 </div>
             `;
@@ -7872,7 +7876,7 @@ window.convertSbtToBot = convertSbtToBot;
                         if (actionWrap) {
                             const tokenId = el.dataset.tokenId;
                             if (tokenId) {
-                                actionWrap.innerHTML = '<div class="hist-amount">' + (card.querySelector('.hist-amount') ? card.querySelector('.hist-amount').textContent : '') + '</div><div style="font-size:10px;color:#71717a;">$BOT</div><button onclick="claimGiftByTokenId(' + tokenId + ')" class="hist-claim-btn">Claim Now 🎉</button>';
+                                actionWrap.innerHTML = '<div class="hist-amount">' + (card.querySelector('.hist-amount') ? card.querySelector('.hist-amount').textContent : '') + '</div><div style="font-size:10px;color:#71717a;">' + (window.CURRENT_TOKEN === 'ACE' ? '$ACE' : '$BOT') + '</div><button onclick="claimGiftByTokenId(' + tokenId + ')" class="hist-claim-btn">Claim Now 🎉</button>';
                             }
                         }
                         el.textContent = '🔓 Unlocked!';
