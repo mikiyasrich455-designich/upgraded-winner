@@ -3544,7 +3544,8 @@
             els.walletDropdown.classList.remove('show');
         }
         function viewOnExplorer() {
-            window.open('https://scan.bohr.life/address/' + walletAddress, '_blank');
+            var addr = window.CURRENT_TOKEN === 'ACE' && window.solanaPublicKey ? window.solanaPublicKey.toString() : walletAddress;
+            if (addr) window.open(getExplorerUrl('address', addr), '_blank');
             els.walletDropdown.classList.remove('show');
         }
         function disconnectWallet(skipTokenReset) {
@@ -3822,7 +3823,7 @@
                 }
                 els.finalGiftTitle.textContent = gift.title;
                 els.finalRecipient.textContent = recipient.slice(0, 6) + '...' + recipient.slice(-4);
-                els.finalAmount.textContent = amount + ' $BOT';
+                els.finalAmount.textContent = amount + ' $' + (window.CURRENT_TOKEN || 'BOT');
                 els.finalMessage.textContent = message || 'No message';
                 const feeMain = document.getElementById('networkFeeMain');
                 const finalFee = document.getElementById('finalNetworkFee');
@@ -5225,6 +5226,18 @@ function updateTokenSelectorUI() {
         el.style.color = color;
         el.style.backgroundColor = color + '0a';
     });
+
+    // Update form labels with current token
+    var tokenSym = '$' + symbol;
+    document.querySelectorAll('[id="sgFinalAmountDetail"]').forEach(el => { el.textContent = '0.0 ' + tokenSym; });
+    document.querySelectorAll('[id="claimAmountDisplay"]').forEach(el => { el.textContent = '0 ' + tokenSym; });
+    document.querySelectorAll('[id="claimSuccessAmount"]').forEach(el => { el.textContent = '0 ' + tokenSym; });
+    // Update "Amount ($BOT)" labels
+    document.querySelectorAll('label').forEach(el => {
+        if (el.textContent.includes('Amount ($BOT)') || el.textContent.includes('Amount ($ACE)')) {
+            el.textContent = el.textContent.replace(/Amount \(\$[A-Z]+\)/, 'Amount (' + tokenSym + ')');
+        }
+    });
 }
 
 async function handleSolanaWalletConnected() {
@@ -5282,6 +5295,18 @@ async function updateAllBalances() {
     } catch (e) {
         console.error('[TOKEN] Balance update error:', e);
     }
+}
+
+function getExplorerUrl(type, hashOrAddress, chain) {
+    var c = chain || window.CURRENT_TOKEN || 'BOT';
+    if (c === 'ACE') {
+        if (type === 'tx') return 'https://solscan.io/tx/' + hashOrAddress;
+        if (type === 'address') return 'https://solscan.io/address/' + hashOrAddress;
+        return 'https://solscan.io';
+    }
+    if (type === 'tx') return 'https://scan.bohr.life/tx/' + hashOrAddress;
+    if (type === 'address') return 'https://scan.bohr.life/address/' + hashOrAddress;
+    return 'https://scan.bohr.life';
 }
 
 function updateRecipientValidation() {
@@ -6194,17 +6219,14 @@ window.convertSbtToBot = convertSbtToBot;
                     await updateRealBalance();
                     updateSbtBalance();
                     if (balanceInterval) clearInterval(balanceInterval);
+                    const balanceIntervalMs = window.CURRENT_TOKEN === 'ACE' ? 30000 : 15000;
                     balanceInterval = setInterval(() => {
                         updateRealBalance();
                         updateSbtBalance();
-                    }, 15000);
+                    }, balanceIntervalMs);
                 } catch (e) {
                     console.error("Balance setup error:", e);
                 }
-
-                await updateRealBalance();
-                if (balanceInterval) clearInterval(balanceInterval);
-                balanceInterval = setInterval(updateRealBalance, 8000);
 
                 await loadOnChainHistory();
 
@@ -6326,9 +6348,8 @@ window.convertSbtToBot = convertSbtToBot;
         };
 
         window.viewOnExplorer = function() {
-            const addr = realWalletAddress || walletAddress;
-            const url = addr ? `https://scan.bohr.life/address/${addr}` : `https://scan.bohr.life`;
-            window.open(url, '_blank');
+            var addr = window.CURRENT_TOKEN === 'ACE' && window.solanaPublicKey ? window.solanaPublicKey.toString() : (realWalletAddress || walletAddress);
+            if (addr) window.open(getExplorerUrl('address', addr), '_blank');
             els.walletDropdown.classList.remove('show');
         };
 
@@ -6911,10 +6932,9 @@ window.convertSbtToBot = convertSbtToBot;
 
                     const tx = new solanaWeb3.Transaction();
 
-                    // Check if recipient ATA exists
-                    try {
-                        await connection.getAccountInfo(recipientATA);
-                    } catch (e) {
+                    // Check if recipient ATA exists — getAccountInfo returns null if not found
+                    const recipientATAInfo = await connection.getAccountInfo(recipientATA);
+                    if (!recipientATAInfo) {
                         // Create ATA for recipient
                         tx.add(createAssociatedTokenAccountInstruction(senderPub, mint, recipientPub, recipientATA));
                     }
@@ -7015,7 +7035,7 @@ window.convertSbtToBot = convertSbtToBot;
                         });
 
                         els.txHash.textContent = tx.hash;
-                        els.successAmount.textContent = amount + ' $BOT';
+                        els.successAmount.textContent = amount + ' $' + (window.CURRENT_TOKEN || 'BOT');
                         const theme = getGiftTheme(style);
                         const claimUrl = window.location.origin + window.location.pathname + '?gift=' + mintedTokenId;
                         const claimLinkInput2 = document.getElementById('claimLinkInput');
@@ -7023,7 +7043,7 @@ window.convertSbtToBot = convertSbtToBot;
                         const copyBtn2 = document.getElementById('copyClaimLinkBtn');
                         if (copyBtn2) { copyBtn2.onclick = () => { navigator.clipboard.writeText(claimUrl).then(() => { copyBtn2.textContent = 'Copied!'; setTimeout(() => { copyBtn2.textContent = 'Copy'; }, 2000); }).catch(() => { claimLinkInput2.select(); document.execCommand('copy'); copyBtn2.textContent = 'Copied!'; setTimeout(() => { copyBtn2.textContent = 'Copy'; }, 2000); }); }; }
                         const shareBtn3 = document.getElementById('shareClaimLinkBtn');
-                        if (shareBtn3) { shareBtn3.onclick = () => { if (navigator.share) { navigator.share({ title: theme.successIcon + ' Gift for you!', text: 'You received ' + amount + ' $BOT as a gift! Click to claim:', url: claimUrl }); } else { navigator.clipboard.writeText(claimUrl).then(() => { shareBtn3.textContent = 'Copied!'; setTimeout(() => { shareBtn3.textContent = 'Share'; }, 2000); }); } }; }
+                        if (shareBtn3) { shareBtn3.onclick = () => { if (navigator.share) { navigator.share({ title: theme.successIcon + ' Gift for you!', text: 'You received ' + amount + ' $' + (window.CURRENT_TOKEN || 'BOT') + ' as a gift! Click to claim:', url: claimUrl }); } else { navigator.clipboard.writeText(claimUrl).then(() => { shareBtn3.textContent = 'Copied!'; setTimeout(() => { shareBtn3.textContent = 'Share'; }, 2000); }); } }; }
                         const shareSection2 = document.getElementById('giftShareSection');
                         if (shareSection2) shareSection2.classList.remove('hidden');
                         els.confettiContainer.innerHTML = '';
@@ -7093,7 +7113,7 @@ window.convertSbtToBot = convertSbtToBot;
                                 <span class="hist-tag">SENT</span>
                             </div>
                             <div style="font-size:11px;color:#71717a;margin-bottom:2px;">${style}${msg ? ' • ' + msg.slice(0,22) + (msg.length>22?'...':'') : ''}</div>
-                            <a href="https://scan.bohr.life/tx/${hash}" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">View Tx →</a>
+                            <a href="${getExplorerUrl('tx', hash, window.CURRENT_TOKEN)}" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">View Tx →</a>
                         </div>
                     </div>
                     <div style="text-align:right;flex-shrink:0;">
@@ -7242,7 +7262,7 @@ window.convertSbtToBot = convertSbtToBot;
             grid.querySelectorAll('.history-gift-card').forEach(r => r.remove());
             if (emptyState) emptyState.style.display = 'none';
 
-            if (!systemProvider || !realWalletAddress) {
+            if (!systemProvider && !window.solanaPublicKey) {
                 if (emptyState) { emptyState.style.display = 'flex'; }
                 if (pendingCountEl) pendingCountEl.textContent = '0';
                 if (sentCountEl) sentCountEl.textContent = '0';
@@ -7429,6 +7449,29 @@ window.convertSbtToBot = convertSbtToBot;
                 }
             } catch (e) { console.error('[History] SBT event query failed:', e.message || e); }
 
+            // ===== QUERY SUPABASE FOR SOLANA SECRET GIFTS =====
+            let sgSentGifts = [];
+            let sgReceivedGifts = [];
+            try {
+                const currentAddr = window.solanaPublicKey ? window.solanaPublicKey.toString() : (realWalletAddress || '');
+                if (currentAddr && window.sgDB) {
+                    const [sentRes, recvRes] = await Promise.all([
+                        window.sgDB.from('secret_gifts').select('*').eq('sender', currentAddr).order('created_at', { ascending: false }).limit(50),
+                        window.sgDB.from('secret_gifts').select('*').eq('recipient', currentAddr).order('created_at', { ascending: false }).limit(50)
+                    ]);
+                    if (sentRes.data) sgSentGifts = sentRes.data;
+                    if (recvRes.data) sgReceivedGifts = recvRes.data;
+                    // Also check claimed_by for received
+                    const claimedRes = await window.sgDB.from('secret_gifts').select('*').eq('claimed_by', currentAddr).order('claimed_at', { ascending: false }).limit(50);
+                    if (claimedRes.data) {
+                        claimedRes.data.forEach(g => {
+                            if (!sgReceivedGifts.find(r => r.code === g.code)) sgReceivedGifts.push(g);
+                        });
+                    }
+                    console.log('[History] Solana SG gifts: sent=' + sgSentGifts.length + ' received=' + sgReceivedGifts.length);
+                }
+            } catch (e) { console.error('[History] Solana SG query failed:', e.message || e); }
+
             // Merge localStorage with on-chain data
             const localSent = getGiftsSentBy(realWalletAddress);
             const localPending = getPendingGiftsForAddress(realWalletAddress);
@@ -7481,6 +7524,57 @@ window.convertSbtToBot = convertSbtToBot;
             const stillPending = localPending.filter(g => !g.claimed);
             localPending.length = 0;
             stillPending.forEach(g => localPending.push(g));
+
+            // ===== MERGE SOLANA SECRET GIFTS INTO HISTORY =====
+            sgSentGifts.forEach(g => {
+                const ts = g.created_at ? new Date(g.created_at).getTime() : Date.now();
+                const isClaimed = g.claimed === true;
+                const amountStr = parseFloat(g.amount || 0).toFixed(2);
+                localSent.push({
+                    id: 'sgs_' + g.code,
+                    sender: g.sender || '',
+                    recipient: g.recipient || '',
+                    senderName: g.sender_name || shortAddr(g.sender),
+                    amount: amountStr,
+                    style: 'secretGift',
+                    message: g.message || '',
+                    image: g.image_url || '',
+                    tokenId: '',
+                    txHash: '',
+                    timestamp: ts,
+                    claimed: isClaimed,
+                    chain: 'solana',
+                    tokenSymbol: 'ACE',
+                    source: 'supabase'
+                });
+            });
+            sgReceivedGifts.forEach(g => {
+                const ts = g.created_at ? new Date(g.created_at).getTime() : Date.now();
+                const isClaimed = g.claimed === true;
+                const amountStr = parseFloat(g.amount || 0).toFixed(2);
+                const entry = {
+                    id: 'sgr_' + g.code,
+                    sender: g.sender || '',
+                    recipient: g.recipient || g.claimed_by || '',
+                    senderName: g.sender_name || shortAddr(g.sender),
+                    amount: amountStr,
+                    style: 'secretGift',
+                    message: g.message || '',
+                    image: g.image_url || '',
+                    tokenId: '',
+                    txHash: '',
+                    timestamp: ts,
+                    claimed: isClaimed,
+                    chain: 'solana',
+                    tokenSymbol: 'ACE',
+                    source: 'supabase'
+                };
+                if (isClaimed) {
+                    localClaimed.push(entry);
+                } else {
+                    localPending.push(entry);
+                }
+            });
 
             const lockData = JSON.parse(localStorage.getItem('web3gift_timelocks') || '[]');
 
@@ -7548,14 +7642,14 @@ window.convertSbtToBot = convertSbtToBot;
                                     <div style="font-size:10px;color:#71717a;margin-bottom:2px;">Sent ${timeAgo(gift.timestamp * (gift.timestamp < 1e12 ? 1000 : 1))}</div>
                                     ${gift.message ? '<div style="font-size:11px;color:#d4d4d8;font-style:italic;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.05);">"' + gift.message.slice(0,60) + (gift.message.length>60?'...':'') + '"</div>' : ''}
                                     ${extraInfo}
-                                    ${gift.txHash ? '<a href="https://scan.bohr.life/tx/' + gift.txHash + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
+                                    ${gift.txHash ? '<a href="' + getExplorerUrl('tx', gift.txHash, gift.chain || 'BOT') + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
                                     ${gift.tokenId && gift.tokenId !== '---' ? '<div style="font-size:10px;color:#52525b;font-family:monospace;margin-top:3px;">Token #' + gift.tokenId + '</div>' : ''}
                                     ${makeClaimLink(gift.tokenId, true)}
                                 </div>
                             </div>
                             <div data-action-wrap style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0;">
                                 <div class="hist-amount">${parseFloat(gift.amount).toFixed(4)}</div>
-                                <div style="font-size:10px;color:#71717a;">$BOT</div>
+                                <div style="font-size:10px;color:#71717a;">${gift.chain === 'solana' ? '$ACE' : '$BOT'}</div>
                                 ${actionHtml}
                             </div>
                         </div>
@@ -7594,13 +7688,13 @@ window.convertSbtToBot = convertSbtToBot;
                                     ${gift.message ? '<div style="font-size:11px;color:#d4d4d8;font-style:italic;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.05);">"' + gift.message.slice(0,60) + (gift.message.length>60?'...':'') + '"</div>' : ''}
                                     ${gift.tokenId ? '<div style="font-size:10px;color:#52525b;font-family:monospace;margin-top:3px;">Token #' + gift.tokenId + '</div>' : ''}
                                     ${sentExtra}
-                                    ${gift.txHash ? '<a href="https://scan.bohr.life/tx/' + gift.txHash + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
+                                    ${gift.txHash ? '<a href="' + getExplorerUrl('tx', gift.txHash, gift.chain || 'BOT') + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
                                     ${makeClaimLink(gift.tokenId, !isClaimed)}
                                 </div>
                             </div>
                             <div style="text-align:right;flex-shrink:0;">
                                 <div class="hist-amount">-${parseFloat(gift.amount).toFixed(4)}</div>
-                                <div style="font-size:10px;color:#71717a;">$BOT</div>
+                                <div style="font-size:10px;color:#71717a;">${gift.chain === 'solana' ? '$ACE' : '$BOT'}</div>
                             </div>
                         </div>
                     `);
@@ -7623,13 +7717,13 @@ window.convertSbtToBot = convertSbtToBot;
                                     </div>
                                     <div style="font-size:12px;color:#a1a1aa;margin-bottom:2px;font-weight:500;text-transform:capitalize;">${gift.style || 'Gift'} • ${timeAgo(gift.timestamp * (gift.timestamp < 1e12 ? 1000 : 1))}</div>
                                     ${gift.message ? '<div style="font-size:11px;color:#a1a1aa;font-style:italic;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;padding:6px 10px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.05);">"' + gift.message.slice(0,60) + (gift.message.length>60?'...':'') + '"</div>' : ''}
-                                    ${gift.txHash ? '<a href="https://scan.bohr.life/tx/' + gift.txHash + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
+                                    ${gift.txHash ? '<a href="' + getExplorerUrl('tx', gift.txHash, gift.chain || 'BOT') + '" target="_blank" style="font-size:10px;color:#10b981;text-decoration:none;margin-top:3px;display:inline-block;">View Tx →</a>' : ''}
                                     ${makeClaimLink(gift.tokenId, false)}
                                 </div>
                             </div>
                             <div style="text-align:right;flex-shrink:0;">
                                 <div class="hist-amount">+${parseFloat(gift.amount).toFixed(4)}</div>
-                                <div style="font-size:10px;color:#71717a;">$BOT claimed</div>
+                                <div style="font-size:10px;color:#71717a;">${gift.chain === 'solana' ? '$ACE' : '$BOT'} claimed</div>
                             </div>
                         </div>
                     `);
@@ -9702,7 +9796,7 @@ window.convertSbtToBot = convertSbtToBot;
             const colors = giftThemeColor(gift.style);
             document.getElementById('claimGiftTypeIcon').textContent = icon;
             document.getElementById('claimFromAddr').textContent = gift.sender.slice(0,6) + '...' + gift.sender.slice(-4);
-            document.getElementById('claimAmountDisplay').textContent = parseFloat(gift.amount).toFixed(4) + ' $BOT';
+            document.getElementById('claimAmountDisplay').textContent = parseFloat(gift.amount).toFixed(4) + ' $' + (gift.chain === 'solana' ? 'ACE' : 'BOT');
             document.getElementById('claimGiftTypeText').textContent = 'A ' + (gift.style || 'gift') + ' gift is waiting for you.';
             document.getElementById('claimBg').style.background = 'radial-gradient(ellipse at center, ' + colors[0] + '15 0%, rgba(9,9,11,0.97) 70%)';
 
@@ -9729,7 +9823,7 @@ window.convertSbtToBot = convertSbtToBot;
                     if (gift.style === 'goldenticket') {
                         setTimeout(() => {
                             const amt = document.getElementById('claimTicketAmount');
-                            if (amt) amt.textContent = parseFloat(gift.amount).toFixed(4) + ' $BOT';
+                            if (amt) amt.textContent = parseFloat(gift.amount).toFixed(4) + ' $' + (gift.chain === 'solana' ? 'ACE' : 'BOT');
                         }, 100);
                     }
                 } else {
@@ -10034,8 +10128,8 @@ window.convertSbtToBot = convertSbtToBot;
                 setTimeout(() => {
                     step2.classList.add('hidden');
                     step3.classList.remove('hidden');
-                    document.getElementById('claimSuccessAmount').textContent = parseFloat(gift.amount).toFixed(4) + ' $BOT';
-                    document.getElementById('claimSuccessTx').href = 'https://scan.bohr.life/tx/' + claimTx.hash;
+                    document.getElementById('claimSuccessAmount').textContent = parseFloat(gift.amount).toFixed(4) + ' $' + (gift.chain === 'solana' ? 'ACE' : 'BOT');
+                    document.getElementById('claimSuccessTx').href = getExplorerUrl('tx', claimTx.hash, gift.chain || 'BOT');
                     document.getElementById('claimSuccessTx').textContent = 'View Claim Tx ' + claimTx.hash.slice(0, 10) + '...';
 
                         const colors = giftThemeColor(gift.style);
